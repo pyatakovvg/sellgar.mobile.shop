@@ -1,16 +1,12 @@
 import { AppState, type AppStateStatus } from 'react-native';
 
-import {
-  Initializer,
-  type ApplicationInitializerContextInterface,
-  type ApplicationInitializerInterface,
-} from '@sellgar/app';
+import { Initializer, type RuntimeContextInterface, type ApplicationInitializerInterface } from '@sellgar/app';
 
 const MAX_BACKGROUND_DURATION_MS = 2 * 60_000;
 
 @Initializer()
 export class ApplicationLifecycleInitializer implements ApplicationInitializerInterface {
-  execute(context: ApplicationInitializerContextInterface): void {
+  execute(context: RuntimeContextInterface): void {
     let backgroundStartedAt: number | null = null;
 
     const handleStateChange = (state: AppStateStatus): void => {
