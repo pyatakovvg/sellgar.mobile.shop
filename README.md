@@ -5,7 +5,10 @@ React Native monorepo for the Sellgar mobile shop application.
 ## Workspaces
 
 - `clients/mobile` — React Native host for Android and iOS.
+- `modules/storefront` — самостоятельный модуль витрины (`@module/storefront`).
+- `modules/offer-details` — самостоятельный модуль просмотра предложения (`@module/offer-details`).
 - `library/route-tokens` — application route identities.
+- `library/domain` — [Sellgar storefront domain and native device adapters](library/domain/README.md).
 - `library/sellgar.app.ui` — shared `@sellgar/app` framework submodule.
 
 The repository uses Yarn 4 with the `node-modules` linker and a single
@@ -47,3 +50,12 @@ yarn android
 
 Legacy aliases `yarn dev:mobile` and `yarn android:mobile` remain available for
 workspace-level development scripts.
+
+## Текущее состояние
+
+Витрина загружает первую страницу товаров через loader и доменный `StoreServiceInterface`.
+Переход к предложению открывает отдельный модуль карточки по typed route token;
+loader карточки запрашивает `findOfferByUuid`. Возврат выполняется через framework history.
+Домен Sellgar и нативный слой устройства
+подключены через DI; создание сессии пока не подключено. Демо framework и интерфейс кошелька удалены.
+Конфигурация и запуск описаны в [README мобильного host](clients/mobile/README.md).

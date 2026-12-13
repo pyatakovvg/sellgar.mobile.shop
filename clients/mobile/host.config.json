@@ -1,12 +1,12 @@
 {
-  "name": "SellgarAppV2NativePlayground",
-  "displayName": "App V2 Native Playground",
+  "name": "SellgarShop",
+  "displayName": "Sellgar",
   "entry": "src/index.tsx",
   "workspaceRoot": "../..",
-  "deepLinkScheme": "sellgar-app-v2",
+  "deepLinkScheme": "sellgar",
   "android": {
-    "namespace": "com.sellgar.appv2playground",
-    "applicationId": "com.sellgar.appv2playground",
+    "namespace": "com.sellgar.shop",
+    "applicationId": "com.sellgar.shop",
     "versionCode": 1,
     "versionName": "1.0"
   }

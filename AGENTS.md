@@ -31,15 +31,21 @@
 ## Пакеты
 
 - `clients/mobile` — mobile host и composition root.
-- `clients/mobile/src/pages` — route-level modules.
-- `clients/mobile/src/layouts` — application и route layouts.
-- `clients/mobile/src/shells` — native shells для вложенного routing.
-- `clients/mobile/src/widgets` — reusable framework widgets.
+- `layouts/main` — корневой фон и safe-area отступы приложения.
+- `modules/storefront` — список предложений витрины; loader читает Client Gateway через доменный сервис.
+- `modules/offer-details` — просмотр предложения по `OfferDetailsRoute` с параметром `uuid`.
+- `library/domain` — домен магазина и нативный Device/DeviceInfo.
+- `library/kit` — тема и базовые мобильные компоненты.
 - `library/sellgar.app.ui` — nested submodule и единственный framework runtime
   `@sellgar/app`.
 - `library/route-tokens` — стабильные route token contracts.
 
 ## Правила
+
+- Native TypeScript-настройки и декларации платформы принадлежат `tsconfig.native.json`
+  и `types/native-runtime.d.ts`; host и модули наследуют их, не импортируя код друг друга.
+- Прикладные модули являются отдельными workspace-пакетами в `modules/*`,
+  подключаются через публичный `@module/*` entrypoint. Не помещать их внутрь `clients/*`.
 
 - Navigation выполнять через route tokens и API `@sellgar/app`, без строковых
   внутренних URL.
@@ -65,3 +71,6 @@
 - Android device: `yarn android:mobile`.
 - Поведение navigation, gestures, keyboard и presentations проверять на
   физическом устройстве.
+- После изменения bootstrap, composition, маршрутов или переноса workspace-модуля
+  проверять холодный запуск приложения и видимый экран. Успех Metro bundle или hot reload
+  сам по себе эту проверку не заменяет.

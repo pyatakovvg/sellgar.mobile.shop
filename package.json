@@ -19,11 +19,10 @@
   "workspaces": {
     "packages": [
       "clients/*",
-      "utils/**/*",
-      "layouts/**/*",
-      "library/**/*",
-      "modules/**/*",
-      "widgets/**/*"
+      "layouts/*",
+      "library/*",
+      "modules/*",
+      "utils/*"
     ]
   },
   "engines": {

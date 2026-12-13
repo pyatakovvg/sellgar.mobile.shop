@@ -1,19 +1,15 @@
-import { type TTheme } from '@library/kit';
-
 import { StyleSheet } from 'react-native';
 
-export const createStyles = (theme: TTheme) => {
-  return StyleSheet.create({
-    background: {
-      position: 'absolute',
-      top: 0,
-      right: 0,
-      bottom: 0,
-      left: 0,
-    },
+import type { TTheme } from '@library/kit';
+
+export const createStyles = (theme: TTheme, insets: { top: number; bottom: number; left: number; right: number }) =>
+  StyleSheet.create({
     wrapper: {
       flex: 1,
-      backgroundColor: theme.colors.background.surface.neutral,
+      paddingTop: insets.top,
+      paddingBottom: insets.bottom,
+      paddingLeft: insets.left,
+      paddingRight: insets.right,
+      backgroundColor: theme.colors.background.surface.default,
     },
   });
-};

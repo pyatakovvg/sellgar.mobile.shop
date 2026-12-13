@@ -14,16 +14,10 @@ Applies to all packages under `utils/*`.
 
 ## Formatting Utilities
 
-- Use `@utils/format` for display formatting of amounts, numbers, dates, times, phones, bank cards, and operation labels.
+- Use `@utils/format` for display formatting of amounts, numbers, dates, times, and phones.
 - Do not duplicate formatting rules inside screens, widgets, or design components.
 - Preserve the current Russian numeral locale behavior unless the product localization rules change.
 - Keep formatters explicit about accepted input shape; functions that throw on invalid masks should keep that behavior unless callers are updated.
-
-## Function Utilities
-
-- Use `@utils/funcs` for generic function helpers such as `debounce`.
-- Re-export stable third-party helpers only when centralizing usage adds value across packages.
-- Do not wrap libraries just to hide imports unless the wrapper defines a project-level convention.
 
 ## Generation Utilities
 

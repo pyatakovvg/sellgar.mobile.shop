@@ -29,9 +29,3 @@ export { dateLocaleFormat } from './date-locale.ts';
 export { timeFormat } from './time.ts';
 
 export { phoneHiddenFormat, phoneFormat } from './phone.ts';
-export { bankcardHiddenFormat, toHumanMaskedCardNumber } from './bankcard.ts';
-
-export { getSupportEmailText } from './support.ts';
-
-export { operationType } from './operation-type.ts';
-export { operationStatus } from './operation-status.ts';

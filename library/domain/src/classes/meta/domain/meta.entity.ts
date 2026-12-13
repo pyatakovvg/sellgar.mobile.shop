@@ -1,19 +1,16 @@
-import { Type } from 'class-transformer';
-import { IsNumber, IsString, IsOptional, ValidateNested } from 'class-validator';
-
-import { MetaScrollEntity } from './meta-scroll.entity.ts';
+import { Expose } from 'class-transformer';
+import { IsInt, IsString, Max, Min, MinLength, ValidateIf } from 'class-validator';
 
 export class MetaEntity {
+  @Expose()
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  limit: number;
+
+  @Expose()
+  @ValidateIf((_object, value) => value !== null)
   @IsString()
-  @IsOptional()
-  correlationId?: string;
-
-  @IsNumber()
-  @IsOptional()
-  totalRows?: number;
-
-  @IsOptional()
-  @ValidateNested()
-  @Type(() => MetaScrollEntity)
-  scroll?: MetaScrollEntity;
+  @MinLength(1)
+  nextToken: string | null;
 }

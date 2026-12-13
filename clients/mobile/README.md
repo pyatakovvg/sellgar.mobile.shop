@@ -1,83 +1,76 @@
 # `@client/mobile`
 
-Android React Native playground для стабилизации `@sellgar/app/native`.
-Приложение не зависит от существующего `mobile/sellgar.mobile` и использует
-публичные entrypoints `@sellgar/app` и `@sellgar/app/native`.
+Мобильная витрина Sellgar на React Native и `@sellgar/app/native`.
 
-## Сценарии
+Приложение содержит стартовый маршрут `StorefrontRoute` и отдельный workspace-модуль
+`@module/storefront`. Его loader через `StoreServiceInterface` загружает первую
+страницу товаров Client Gateway; view читает подготовленные данные через
+`useLoaderData`. Название, вариант, артикул и цены выведены простым списком.
+Обновление жестом выполняет штатную ревалидацию. Ошибки идут в framework boundary.
 
-- тот же bootstrap flow, что у web: `Application -> compose -> createView -> initialize`;
-- composition root в `src/application`, route graph в `src/application/routes`;
-- route tokens из отдельного workspace-пакета `@library/route-tokens`;
-- bootstrap единственного core `Application` lifecycle;
-- native `Router`/`Route`/`Module` presentation;
-- controller loader, action и observable processing state;
-- намеренно замедленная подготовка Products/Brands для ручной проверки initial
-  fallback и отличия от revalidation без скрытия текущих loader data;
-- pull-to-refresh и повторная активация active tab выполняют module
-  revalidation с сохранением controller instance и текущих loader data;
-- query-controller изменяет только собственный `@Query()`-срез через action, а
-  data-controller читает тот же query как общий фильтр;
-- строгие Route params и переход через `useNavigate()`;
-- две взаимоисключающие policy-ветки: anonymous и authenticated;
-- основной native navigation host с route screens, режимом без tab bar для anonymous
-  ветки и `TabsLayout` для authenticated ветки;
-- `TabItem` поверх общего core navigation control;
-- retained screen history для tab, link и imperative navigation;
-- Stack flow для `Route.routes`: новый target/params показывает локальный
-  fallback, Back восстанавливает подготовленный screen без loader;
-- Drawer projection для `Route.routing`, включая локальный nested fallback,
-  `navigate.close()` и восстановление Drawer через Back;
-- отмена pending navigation аппаратным Back и двойной Back для выхода с root;
-- восстановление сохранённой policy location после повторной аутентификации.
+Кнопка «Открыть товар» выполняет `navigate.to(OfferDetailsRoute, { params: { uuid } })`.
+Host связывает token с `offers/:uuid` и lazy import `@module/offer-details`.
+Контроллер карточки получает параметр из loader context и запрашивает предложение
+через `StoreServiceInterface.findOfferByUuid`, передавая сигнал отмены.
+Кнопка «Назад» и системный Back используют историю native router; отдельного
+состояния выбранного товара и ручного переключения экранов нет.
 
 ## Структура
 
-```text
-src/
-  index.tsx
-  bootstrap.tsx
-  application/
-    mobile.application.tsx
-    components/
-    initializers/
-    policies/
-    routes/
-  layouts/
-  pages/
-  shared/
-  shells/
-  widgets/
-```
+- `src/index.tsx` — platform entrypoint и необходимые polyfills.
+- `src/bootstrap.tsx` — создание Application и native router bridge.
+- `src/application` — composition, общие состояния, DI и единственный router.
+- `@module/storefront` (`modules/storefront`) — declaration модуля, view и локальные стили.
+- `@module/offer-details` (`modules/offer-details`) — loader и view карточки предложения.
+- `@layout/main` — фон приложения и safe-area отступы.
+- `@library/route-tokens` — идентификаторы маршрутов витрины и карточки предложения.
+- `@library/domain` — домен магазина и нативный Device; создание сессии ещё не подключено.
+- `@library/kit` — тема, типографика и базовые компоненты.
 
-`index.tsx` содержит только platform entrypoint. `bootstrap.tsx` создаёт
-Application и передаёт ему bridge. Application конфигурирует components,
-layouts, routing и root Router теми же методами, что web renderer.
+Все framework imports проходят через публичные `@sellgar/app` и
+`@sellgar/app/native`. Framework source приложение не изменяет.
 
 ## Запуск
 
-Из корня `frontend/sellgar.mobile.shop`:
+Из корня mobile monorepo:
 
 ```bash
-yarn dev:mobile
-yarn android:mobile
+yarn
+yarn typecheck
+yarn start
+yarn android
 ```
 
-Android host сам выстраивает native Prefab-зависимости Reanimated/Worklets,
-поэтому после `yarn` отдельный предварительный запуск Gradle-задач не требуется.
-
-Для ручной установки уже собранного debug APK нужен проброс Metro-порта:
+При ручной установке debug APK пробросьте Metro по USB:
 
 ```bash
 adb reverse tcp:8081 tcp:8081
 ```
 
-## Текущая граница
+`host.config.json` задаёт имя `Sellgar`, AppRegistry key `SellgarShop`,
+Android application ID `com.sellgar.shop` и deep link scheme `sellgar`.
+После изменения native dependencies или host configuration приложение нужно
+пересобрать. Локальные значения `.env` сохраняются вне Git; публичные адреса
+приведены в `.env.example`.
 
-Native facade повторяет имена и форму React facade; platform-specific различия
-ограничены presentation types, native navigation controls и bridge. Native
-screen stack, Drawer и tab bar являются только физической projection core
-navigation state. `TabsLayout` владеет визуальным tab bar, а `TabItem`
-отправляет обычный tokenized navigation request. Core хранит authoritative
-history и `focused <-> retained` lifecycle; native host отображает этот snapshot
-и не создаёт параллельную логическую state machine.
+## Телефон и backend локальной ВМ
+
+На компьютере Client Gateway ВМ доступен через существующий пользовательский
+туннель `sellgar-dev-tunnels.target` по адресу `http://127.0.0.1:4030`.
+Для физического телефона подключите USB-проброс:
+
+```bash
+adb reverse tcp:8081 tcp:8081
+adb reverse tcp:4030 tcp:4030
+```
+
+Только в локальном `clients/mobile/.env` задайте:
+
+```dotenv
+PUBLIC_CLIENT_GATEWAY_URL=http://127.0.0.1:4030
+```
+
+Это туннель к backend ВМ, не запуск локального gateway. Остальные env-ключи
+сохраняйте. После изменения env перезапустите Metro и приложение полностью.
+Проброс нужно восстановить после переподключения телефона. Dev-домены CDN и
+Socket этот API-туннель не заменяет; текущий список их не запрашивает.

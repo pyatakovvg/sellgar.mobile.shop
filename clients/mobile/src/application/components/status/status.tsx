@@ -1,30 +1,22 @@
-import React from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+
+import { Typography, useTheme } from '@library/kit';
+
+import { createStyles } from './default.styles.ts';
 
 interface StatusProps {
-  readonly loading?: boolean;
   readonly title: string;
-  readonly tone?: 'default' | 'error';
 }
 
-export const Status: React.FC<StatusProps> = (props) => {
+export const Status = ({ title }: StatusProps) => {
+  const { theme } = useTheme();
+  const styles = createStyles(theme);
+
   return (
-    <View style={styles.status}>
-      {props.loading ? <ActivityIndicator color="#7c6cff" size="large" /> : null}
-      <Text style={[styles.statusText, props.tone === 'error' ? styles.error : null]}>{props.title}</Text>
+    <View style={styles.wrapper}>
+      <Typography size="body-m" weight="medium">
+        <Text style={styles.title}>{title}</Text>
+      </Typography>
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  error: { color: '#ff6b7a' },
-  status: {
-    alignItems: 'center',
-    backgroundColor: '#11131a',
-    flex: 1,
-    gap: 16,
-    padding: 20,
-    justifyContent: 'center',
-  },
-  statusText: { color: '#f5f6fb', fontSize: 18, fontWeight: '600' },
-});

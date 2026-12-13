@@ -1,6 +1,9 @@
-import { ConfigKey } from './config-key.type.ts';
-import { ConfigMap } from './config-map.type.ts';
-
 export abstract class ConfigInterface {
-  abstract get<K extends ConfigKey>(key: K): ConfigMap[K];
+  abstract getGatewayUrl(): string;
+
+  abstract getPublicGatewayUrl(): string;
+
+  abstract getImageUrl(imageUuid: string, imageUrl?: string): string;
+
+  abstract getSocketGatewayUrl(): string;
 }

@@ -1,39 +1,32 @@
-import { Inject, Injectable } from '@sellgar/app';
-
 import { ConfigInterface } from './config.interface.ts';
-import { type ConfigKey } from './config-key.type.ts';
-import { type ConfigMap } from './config-map.type.ts';
-import { getConfigMap } from './config.store.ts';
-import { StorageServiceInterface } from '../storage';
+import { resolveGatewayUrl } from './gateway-url.ts';
 
-const demoConfigKeys: Partial<Record<ConfigKey, ConfigKey>> = {
-  GATEWAY_WALLETS_BFF_API: 'GATEWAY_WALLETS_BFF_API_DEMO',
-  GATEWAY_HOST_API: 'GATEWAY_HOST_API_DEMO',
-};
-
-@Injectable()
 export class Config implements ConfigInterface {
   constructor(
-    @Inject(StorageServiceInterface)
-    private readonly storageService: StorageServiceInterface,
+    private readonly gatewayUrl: string,
+    private readonly socketGatewayUrl: string,
+    private readonly publicGatewayUrl: string = gatewayUrl,
+    private readonly cdnImagesUrl?: string,
   ) {}
 
-  private checkDemoMode(): boolean {
-    const isDemo = this.storageService.getItem('isDemo');
-    return !!isDemo;
+  getSocketGatewayUrl(): string {
+    return this.socketGatewayUrl;
   }
 
-  get<K extends ConfigKey>(key: K): ConfigMap[K] {
-    const envObject = getConfigMap();
+  getPublicGatewayUrl(): string {
+    return this.publicGatewayUrl;
+  }
 
-    if (this.checkDemoMode()) {
-      const demoKey = demoConfigKeys[key];
+  getImageUrl(imageUuid: string, imageUrl?: string): string {
+    if (this.cdnImagesUrl) return resolveGatewayUrl(encodeURIComponent(imageUuid), this.cdnImagesUrl).toString();
 
-      if (demoKey) {
-        return envObject[demoKey];
-      }
-    }
+    return resolveGatewayUrl(
+      imageUrl ?? `/v1/files/${encodeURIComponent(imageUuid)}`,
+      this.publicGatewayUrl,
+    ).toString();
+  }
 
-    return envObject[key];
+  getGatewayUrl(): string {
+    return this.gatewayUrl;
   }
 }

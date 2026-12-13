@@ -1,15 +1,4 @@
 {
-  "extends": "@react-native/typescript-config",
-  "compilerOptions": {
-    "allowImportingTsExtensions": true,
-    "emitDecoratorMetadata": true,
-    "experimentalDecorators": true,
-    "isolatedModules": false,
-    "lib": ["ES2023"],
-    "resolveJsonModule": true,
-    "strict": true,
-    "strictPropertyInitialization": false,
-    "types": ["react-native", "reflect-metadata"]
-  },
+  "extends": "../../tsconfig.native.json",
   "include": ["src/**/*.ts", "src/**/*.tsx"]
 }

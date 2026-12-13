@@ -1,1 +1,1 @@
-export { HttpRequest } from './http-request.ts';
+export { HttpClientInterface } from './http-client.interface.ts';

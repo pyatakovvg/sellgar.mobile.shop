@@ -1,6 +1,5 @@
 import { StorageServiceInterface } from './storage-service.interface.ts';
 import { createMMKV, type MMKV } from 'react-native-mmkv';
-import DeviceInfo from 'react-native-device-info';
 import { Injectable } from '@sellgar/app';
 
 @Injectable()
@@ -8,7 +7,7 @@ export class StorageService implements StorageServiceInterface {
   private readonly storage: MMKV;
   constructor() {
     this.storage = createMMKV({
-      id: `${DeviceInfo.getUniqueId}-open-storage`,
+      id: 'sellgar.shop.device',
       mode: 'single-process',
     });
   }
